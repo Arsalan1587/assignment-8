@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>JavaScript Events Assignment</title>
+  <style>
+    img {
+      height: 100px;
+      margin: 10px;
+      cursor: pointer;
+    }
+    table, th, td {
+      border: 1px solid black;
+      border-collapse: collapse;
+      padding: 5px;
+    }
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <h2>1. Alert on Link Click</h2>
+  <a href="#" onclick="alert('You clicked the link!')">Click me</a>
+
+  <h2>2. Mobile Image Alerts</h2>
+  <div>
+    <img src="https://i.imgur.com/Z5LR5aP.png" alt="iPhone 6" onclick="alert('Thanks for purchasing iPhone 6')">
+    <img src="https://i.imgur.com/8KKrXbB.png" alt="Galaxy S6" onclick="alert('Thanks for purchasing Galaxy S6')">
+    <img src="https://i.imgur.com/IUKyYFt.png" alt="V10" onclick="alert('Thanks for purchasing V10')">
+    <img src="https://i.imgur.com/f58NTrm.png" alt="Huawei P8" onclick="alert('Thanks for purchasing Huawei P8')">
+  </div>
+
+  <h2>3. Student Table with Delete Buttons</h2>
+  <table id="studentTable">
+    <tr><th>Index</th><th>Name</th><th>Class</th><th>Action</th></tr>
+    <tr><td>0</td><td>Jhone</td><td>10</td><td><button onclick="deleteRow(this)">Delete</button></td></tr>
+    <tr><td>1</td><td>Doe</td><td>9</td><td><button onclick="deleteRow(this)">Delete</button></td></tr>
+    <tr><td>2</td><td>Mark</td><td>10</td><td><button onclick="deleteRow(this)">Delete</button></td></tr>
+    <tr><td>3</td><td>James</td><td>8</td><td><button onclick="deleteRow(this)">Delete</button></td></tr>
+  </table>
+
+  <h2>4. Image Mouseover</h2>
+  <img src="https://i.imgur.com/Z5LR5aP.png" 
+       id="hoverImg" 
+       onmouseover="changeImage()" 
+       onmouseout="resetImage()">
+
+  <h2>5. Counter</h2>
+  <p>Counter: <span id="counter">0</span></p>
+  <button onclick="increaseCounter()">Increase</button>
+  <button onclick="decreaseCounter()">Decrease</button>
+
+  <hr>
+
+  <h2>6. Signup Form</h2>
+  <form onsubmit="handleSignup(event)">
+    Name: <input type="text" id="signupName" required><br>
+    Email: <input type="email" id="signupEmail" required><br>
+    <button type="submit">Submit</button>
+  </form>
+  <div id="signupData"></div>
+
+  <h2>7. Read More Toggle</h2>
+  <p id="shortText">
+    This is a short preview... <button onclick="showMore()">Read more</button>
+  </p>
+  <p id="fullText" style="display: none;">
+    This is the full content of the item. It contains all the detailed information that was hidden initially.
+  </p>
+
+  <h2>8. Student Form with Edit/Delete</h2>
+  <form id="studentForm" onsubmit="addStudent(event)">
+    Name: <input type="text" id="studentName" required>
+    Class: <input type="text" id="studentClass" required>
+    <button type="submit">Add Student</button>
+  </form>
+
+  <table id="studentDataTable">
+    <tr><th>Name</th><th>Class</th><th>Actions</th></tr>
+  </table>
+
+  <!-- Edit Form -->
+  <div id="editFormContainer" class="hidden">
+    <h4>Edit Student</h4>
+    <form id="editForm" onsubmit="updateStudent(event)">
+      Name: <input type="text" id="editName" required>
+      Class: <input type="text" id="editClass" required>
+      <input type="hidden" id="editIndex">
+      <button type="submit">Update</button>
+      <button type="button" onclick="cancelEdit()">Cancel</button>
+    </form>
+  </div>
+
+  <script>
+    // Q3: Delete student row
+    function deleteRow(btn) {
+      const row = btn.parentNode.parentNode;
+      row.parentNode.removeChild(row);
+    }
+
+    // Q4: Change image on hover
+    function changeImage() {
+      document.getElementById('hoverImg').src = "https://i.imgur.com/8KKrXbB.png";
+    }
+    function resetImage() {
+      document.getElementById('hoverImg').src = "https://i.imgur.com/Z5LR5aP.png";
+    }
+
+    // Q5: Counter
+    let count = 0;
+    function increaseCounter() {
+      count++;
+      document.getElementById('counter').innerText = count;
+    }
+    function decreaseCounter() {
+      count--;
+      document.getElementById('counter').innerText = count;
+    }
+
+    // Q6: Signup form
+    function handleSignup(event) {
+      event.preventDefault();
+      const name = document.getElementById("signupName").value;
+      const email = document.getElementById("signupEmail").value;
+      document.getElementById("signupData").innerHTML = 
+        `<p><strong>Name:</strong> ${name}<br><strong>Email:</strong> ${email}</p>`;
+    }
+
+    // Q7: Read more toggle
+    function showMore() {
+      document.getElementById("shortText").style.display = "none";
+      document.getElementById("fullText").style.display = "block";
+    }
+
+    // Q8: Add student to table with edit/delete
+    function addStudent(event) {
+      event.preventDefault();
+      const name = document.getElementById("studentName").value;
+      const className = document.getElementById("studentClass").value;
+      const table = document.getElementById("studentDataTable");
+
+      const row = table.insertRow();
+      row.innerHTML = `
+        <td>${name}</td>
+        <td>${className}</td>
+        <td>
+          <button onclick="editStudent(this)">Edit</button>
+          <button onclick="deleteRow(this)">Delete</button>
+        </td>`;
+      document.getElementById("studentForm").reset();
+    }
+
+    function editStudent(button) {
+      const row = button.parentNode.parentNode;
+      const name = row.cells[0].innerText;
+      const className = row.cells[1].innerText;
+      const index = row.rowIndex;
+
+      document.getElementById("editName").value = name;
+      document.getElementById("editClass").value = className;
+      document.getElementById("editIndex").value = index;
+      document.getElementById("editFormContainer").classList.remove("hidden");
+    }
+
+    function updateStudent(event) {
+      event.preventDefault();
+      const index = document.getElementById("editIndex").value;
+      const name = document.getElementById("editName").value;
+      const className = document.getElementById("editClass").value;
+      const table = document.getElementById("studentDataTable");
+
+      table.rows[index].cells[0].innerText = name;
+      table.rows[index].cells[1].innerText = className;
+
+      document.getElementById("editFormContainer").classList.add("hidden");
+      document.getElementById("editForm").reset();
+    }
+
+    function cancelEdit() {
+      document.getElementById("editFormContainer").classList.add("hidden");
+    }
+
+  </script>
+</body>
+</html>
